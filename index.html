@@ -1,353 +1,588 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Random Password Generator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #1f2937;
-      --card-bg: #1f232e;
-      --text-white: #ffffff;
-      --accent-green: #10b981;
-      --slider-blue: #3b82f6;
-      --box-bg: #273549;
+      color-scheme: light dark;
+      --bg: light-dark(#ffffff, #041a24);
+      --ink: light-dark(#06222e, #e3f3f9);
+      --mute: light-dark(#4a6470, #94b4c1);
+      --line: light-dark(#cfe3eb, #173a49);
+      --panel: light-dark(#f2f9fc, #082a38);
+      --ice: light-dark(#dff1f7, #06222e);
+      --card: light-dark(#06222e, #0d3446);
+      --pink: #ff2e7e;
+      --track: light-dark(#bcdcea, #123a4b)
+    }
+
+    :root[data-theme=light] {
+      color-scheme: light
+    }
+
+    :root[data-theme=dark] {
+      color-scheme: dark
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Inter", sans-serif;
+      min-width: 0
     }
 
     body {
-      background-color: var(--bg-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      color: var(--text-white);
-      padding: 20px;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 Inter, system-ui, sans-serif;
+      overflow-x: clip
     }
 
-    /* Main Card Container */
-    .card {
-      background-color: var(--card-bg);
-      width: 100%;
-      max-width: 550px;
-      padding: 50px;
-      border-radius: 8px;
-      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.3);
-    }
-
-    h1 {
-      font-size: 2.2rem;
+    h1,
+    h2 {
+      font-family: "Inter Tight", Inter, sans-serif;
       font-weight: 700;
-      line-height: 1.2;
-      margin-bottom: 30px;
+      line-height: 1.05;
+      margin: 0;
+      text-wrap: balance
     }
 
-    h1 span {
-      display: block;
-      color: var(--accent-green);
+    .band {
+      padding: clamp(28px, 4vw, 64px) max(5vw, 16px)
     }
 
-    /* Controls Section */
-    .controls {
-      margin-bottom: 25px;
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto
     }
 
-    .length-label {
-      font-size: 0.95rem;
-      margin-bottom: 10px;
-      color: var(--text-white);
+    button,
+    input {
+      font: inherit
     }
 
-    .length-label span {
-      color: var(--accent-green);
-      font-weight: bold;
+    :focus-visible {
+      outline: 3px solid var(--pink);
+      outline-offset: 2px
     }
 
-    .slider {
-      -webkit-appearance: none;
-      width: 60%;
-      height: 6px;
-      border-radius: 5px;
-      background: #e5e7eb;
-      outline: none;
-      margin-bottom: 30px;
-      display: block;
-    }
+    @media (prefers-reduced-motion:reduce) {
 
-    /* Slider Thumb styling */
-    .slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--slider-blue);
-      cursor: pointer;
-    }
-
-    .slider::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--slider-blue);
-      cursor: pointer;
-      border: none;
-    }
-
-    /* Generate Button */
-    .btn-generate {
-      background-color: var(--accent-green);
-      color: var(--text-white);
-      border: none;
-      padding: 12px 20px;
-      font-size: 1rem;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.2s ease;
-    }
-
-    .btn-generate:hover {
-      background-color: #059669;
-    }
-
-    hr {
-      border: none;
-      border-top: 2px solid #2f3e53;
-      margin: 35px 0;
-    }
-
-    /* Password Boxes Grid */
-    .password-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-
-    .password-box {
-      background-color: var(--box-bg);
-      color: var(--accent-green);
-      padding: 14px;
-      border-radius: 6px;
-      text-align: center;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      min-height: 48px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      user-select: all;
-      /* Allows easy copying on click */
-      cursor: pointer;
-    }
-
-    /* Footer styling */
-    footer {
-      margin-top: 40px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: #9ca3af;
-      line-height: 1.5;
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
     }
   </style>
 </head>
 
 <body>
-  <div class="card">
-    <h1>
-      Generate a
-      <span>random password</span>
-    </h1>
 
-    <div class="controls">
-      <div class="length-label">
-        Length:
-        <span id="length-val">11</span>
-      </div>
-      <input type="range" min="8" max="20" value="11" class="slider" id="length-slider" />
-    </div>
-
-    <button class="btn-generate" id="generate-btn">
-      <svg width="12" height="18" viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M10.3333 0H1.16667C0.733333 0 0.444444 0.444444 0.638889 0.833333L4.13889 7.77778H0.583333C0.166667 7.77778 -0.0833333 8.27778 0.166667 8.61111L10.6667 22.1667C11.0278 22.6111 11.75 22.25 11.6111 21.6944L9.16667 12.2222H11.4167C11.8889 12.2222 12.1667 11.7222 11.9444 11.3333L10.8333 0.5C10.7778 0.222222 10.5833 0 10.3333 0Z"
-          fill="white" />
-      </svg>
-      Generate passwords
-    </button>
-
-    <hr />
-
-    <div class="password-grid">
-      <div class="password-box" class="pw-output">...</div>
-      <div class="password-box" class="pw-output">...</div>
-      <div class="password-box" class="pw-output">...</div>
-      <div class="password-box" class="pw-output">...</div>
-    </div>
-  </div>
-
-  <footer>
-    Project for
-    <a href="https://www.frontendmentor.io/solutions/password-generator-BuoU7EI4-L">
-      frontendmentor.io
-    </a>
-    .
-    <br />
-    by Lindsey.
-  </footer>
-
-  <script>
-    // Character pool array containing letters, numbers, and symbols
-    const characters = [
-      "A",
-      "B",
-      "C",
-      "D",
-      "E",
-      "F",
-      "G",
-      "H",
-      "I",
-      "J",
-      "K",
-      "L",
-      "M",
-      "N",
-      "O",
-      "P",
-      "Q",
-      "R",
-      "S",
-      "T",
-      "U",
-      "V",
-      "W",
-      "X",
-      "Y",
-      "Z",
-      "a",
-      "b",
-      "c",
-      "d",
-      "e",
-      "f",
-      "g",
-      "h",
-      "i",
-      "j",
-      "k",
-      "l",
-      "m",
-      "n",
-      "o",
-      "p",
-      "q",
-      "r",
-      "s",
-      "t",
-      "u",
-      "v",
-      "w",
-      "x",
-      "y",
-      "z",
-      "0",
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8",
-      "9",
-      "~",
-      "`",
-      "!",
-      "@",
-      "#",
-      "$",
-      "%",
-      "^",
-      "&",
-      "*",
-      "(",
-      ")",
-      "_",
-      "-",
-      "+",
-      "=",
-      "{",
-      "[",
-      "}",
-      "]",
-      ",",
-      "|",
-      ":",
-      ";",
-      "<",
-      ">",
-      ".",
-      "?",
-      "/"
-    ];
-
-    // DOM elements
-    const slider = document.getElementById("length-slider");
-    const lengthVal = document.getElementById("length-val");
-    const generateBtn = document.getElementById("generate-btn");
-    const passwordBoxes = document.querySelectorAll(".password-box");
-
-    // Update the visual length text dynamically when moving the slider
-    slider.addEventListener("input", function () {
-      lengthVal.textContent = slider.value;
-    });
-
-    // Function to generate a single random password string
-    function generatePassword(length) {
-      let password = "";
-      for (let i = 0; i < length; i++) {
-        let randomIndex = Math.floor(Math.random() * characters.length);
-        password += characters[randomIndex];
-      }
-      return password;
+  <style>
+    .board {
+      background: var(--ice);
+      color: var(--ink)
     }
 
-    // Event listener for the generate button
-    generateBtn.addEventListener("click", function () {
-      const passwordLength = parseInt(slider.value);
+    .board h1 {
+      font-size: clamp(32px, 5vw, 48px)
+    }
 
-      // Loop through all 4 boxes and assign a new random password
-      passwordBoxes.forEach((box) => {
-        box.textContent = generatePassword(passwordLength);
-      });
-    });
+    .board p.sub {
+      color: var(--mute);
+      margin: 8px 0 28px;
+      max-width: 60ch
+    }
 
-    // Optional UX Feature: Click a password box to copy it to the clipboard
-    passwordBoxes.forEach((box) => {
-      box.addEventListener("click", function () {
-        if (box.textContent !== "...") {
-          navigator.clipboard.writeText(box.textContent);
-          alert("Password copied to clipboard!");
+    .out {
+      background: var(--card);
+      border: 1px solid #1d4a5c;
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 10px 30px -12px rgba(6, 34, 46, .45)
+    }
+
+    #pw {
+      flex: 1 1 320px;
+      font: 500 clamp(18px, 3.2vw, 28px)/1.35 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .02em;
+      word-break: break-all;
+      color: #fff;
+      min-height: 1.35em
+    }
+
+    #pw .d {
+      color: #7fd6f2
+    }
+
+    #pw .s {
+      color: #ff8fb8
+    }
+
+    #pw.fresh {
+      animation: pop .35s ease-out
+    }
+
+    @keyframes pop {
+      from {
+        opacity: .2;
+        transform: translateY(4px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .acts {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    .btn.pri {
+      background: var(--pink);
+      color: #fff
+    }
+
+    .btn.sec {
+      background: transparent;
+      color: #fff;
+      border: 1px solid #4d7a8c
+    }
+
+    .btn:hover {
+      filter: brightness(1.08)
+    }
+
+    .meter {
+      margin-top: 18px
+    }
+
+    .bar {
+      height: 10px;
+      background: var(--track);
+      border-radius: 99px;
+      overflow: hidden
+    }
+
+    .fill {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: var(--pink);
+      transition: width .3s, background .3s
+    }
+
+    .mrow {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--mute)
+    }
+
+    .mrow b {
+      color: var(--ink)
+    }
+
+    #msg {
+      min-height: 1.4em;
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--pink)
+    }
+  </style>
+  <section class="band board">
+    <div class="wrap">
+      <h1>Random password generator</h1>
+      <p class="sub">Built on the browser's crypto RNG with unbiased sampling. Nothing leaves this page.</p>
+      <div class="out">
+        <div id="pw" aria-live="polite"></div>
+        <div class="acts">
+          <button class="btn pri" id="copy" type="button">Copy</button>
+          <button class="btn sec" id="gen" type="button">Generate</button>
+        </div>
+      </div>
+      <div class="meter">
+        <div class="bar">
+          <div class="fill" id="fill"></div>
+        </div>
+        <div class="mrow"><span>Strength: <b id="label">—</b></span><span><b id="bits">0</b> bits of entropy · pool of
+            <b id="pool">0</b> chars</span></div>
+        <div id="msg" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .ctl h2 {
+      font-size: 22px;
+      margin-bottom: 16px
+    }
+
+    .len {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--pink);
+      height: 44px
+    }
+
+    input[type=number],
+    input[type=text] {
+      width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--ink)
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      border-top: 1px solid var(--line)
+    }
+
+    .opt {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-height: 56px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer
+    }
+
+    .opt input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--pink);
+      flex: none
+    }
+
+    .opt small {
+      display: block;
+      color: var(--mute);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px
+    }
+
+    .ex {
+      margin-top: 22px
+    }
+
+    .ex label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    .ex small {
+      color: var(--mute);
+      font-size: 13px
+    }
+  </style>
+  <section class="band ctl">
+    <div class="wrap">
+      <h2>Settings</h2>
+      <label for="len" style="font-weight:600">Length</label>
+      <div class="len">
+        <input type="range" id="len" min="4" max="128" value="20">
+        <input type="number" id="lenN" min="4" max="128" value="20" aria-label="Length as a number">
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="up" checked><span>Uppercase<small>A–Z</small></span></label>
+        <label class="opt"><input type="checkbox" id="lo" checked><span>Lowercase<small>a–z</small></span></label>
+        <label class="opt"><input type="checkbox" id="nu" checked><span>Numbers<small>0–9</small></span></label>
+        <label class="opt"><input type="checkbox" id="sy"
+            checked><span>Symbols<small>!@#$%^&amp;*…</small></span></label>
+        <label class="opt"><input type="checkbox" id="amb"><span>Skip look-alikes<small>I l 1 O 0 o | `
+              '</small></span></label>
+        <label class="opt"><input type="checkbox" id="each" checked><span>At least one of each<small>from every set
+              picked</small></span></label>
+      </div>
+      <div class="ex">
+        <label for="excl">Never use these characters</label>
+        <input type="text" id="excl" placeholder="e.g. &quot;&lt;&gt;\ for sites that reject them" autocomplete="off"
+          spellcheck="false">
+        <small>Handy when a site rejects certain symbols.</small>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .hist {
+      background: var(--panel);
+      border-top: 1px solid var(--line)
+    }
+
+    .hist h2 {
+      font-size: 22px
+    }
+
+    .hhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+
+    .hhead p {
+      margin: 4px 0 0;
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .clr {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    #list {
+      list-style: none;
+      margin: 0;
+      padding: 0
+    }
+
+    #list li {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 0
+    }
+
+    #list code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      word-break: break-all
+    }
+
+    #list button {
+      flex: none;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    .empty {
+      color: var(--mute)
+    }
+  </style>
+  <section class="band hist">
+    <div class="wrap">
+      <div class="hhead">
+        <div>
+          <h2>Recent</h2>
+          <p>Last 10 from this visit. Kept in memory only, gone on reload.</p>
+        </div>
+        <button class="clr" id="clear" type="button">Clear</button>
+      </div>
+      <ul id="list"></ul>
+    </div>
+  </section>
+
+  <script>
+    {
+      const SETS = {
+        up: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        lo: 'abcdefghijklmnopqrstuvwxyz',
+        nu: '0123456789',
+        sy: '!@#$%^&*()-_=+[]{};:,.<>/?~|`\'"\\'
+      };
+      const AMBIG = 'Il1O0o|`\'';
+      const $ = id => document.getElementById(id);
+      const els = {len: $('len'), lenN: $('lenN'), up: $('up'), lo: $('lo'), nu: $('nu'), sy: $('sy'), amb: $('amb'), each: $('each'), excl: $('excl')};
+      const pwEl = $('pw'), msg = $('msg'), list = $('list');
+      let current = '';
+      const history = [];
+
+      // Unbiased random integer in [0, max) via rejection sampling on crypto values
+      const randInt = max => {
+        const limit = Math.floor(0x100000000 / max) * max;
+        const buf = new Uint32Array(1);
+        let x;
+        do {crypto.getRandomValues(buf); x = buf[0];} while (x >= limit);
+        return x % max;
+      };
+
+      // Fisher–Yates shuffle with the secure RNG
+      const shuffle = arr => {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = randInt(i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
         }
+        return arr;
+      };
+
+      const getSets = () => {
+        const banned = new Set(els.excl.value);
+        if (els.amb.checked) for (const c of AMBIG) banned.add(c);
+        return Object.keys(SETS)
+          .filter(k => els[k].checked)
+          .map(k => [...SETS[k]].filter(c => !banned.has(c)).join(''))
+          .filter(s => s.length);
+      };
+
+      const generate = () => {
+        const len = +els.len.value;
+        const sets = getSets();
+        if (!sets.length) {
+          current = '';
+          render('');
+          msg.textContent = 'Pick at least one character set (and check your excluded characters).';
+          meter(0, 0);
+          return;
+        }
+        const pool = [...new Set(sets.join(''))].join('');
+        const chars = [];
+        if (els.each.checked && len >= sets.length) {
+          for (const s of sets) chars.push(s[randInt(s.length)]);
+        }
+        while (chars.length < len) chars.push(pool[randInt(pool.length)]);
+        current = shuffle(chars).join('');
+        msg.textContent = '';
+        render(current);
+        meter(len, pool.length);
+        history.unshift(current);
+        if (history.length > 10) history.pop();
+        renderHistory();
+      };
+
+      const esc = c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c] || c);
+
+      const render = pw => {
+        pwEl.innerHTML = [...pw].map(c => {
+          if (/[0-9]/.test(c)) return `<span class="d">${c}</span>`;
+          if (/[A-Za-z]/.test(c)) return c;
+          return `<span class="s">${esc(c)}</span>`;
+        }).join('');
+        pwEl.classList.remove('fresh');
+        void pwEl.offsetWidth;
+        pwEl.classList.add('fresh');
+      };
+
+      const meter = (len, poolSize) => {
+        const bits = poolSize > 1 ? Math.round(len * Math.log2(poolSize)) : 0;
+        const levels = [
+          [0, 'Too weak', 'var(--pink)'],
+          [40, 'Weak', 'var(--pink)'],
+          [60, 'Fair', '#f5a524'],
+          [80, 'Strong', '#1fb5c9'],
+          [110, 'Very strong', '#2a7fff']
+        ];
+        let lv = levels[0];
+        for (const l of levels) if (bits >= l[0]) lv = l;
+        $('bits').textContent = bits;
+        $('pool').textContent = poolSize;
+        $('label').textContent = bits ? lv[1] : '—';
+        const fill = $('fill');
+        fill.style.width = Math.min(100, bits / 1.28) + '%';
+        fill.style.background = lv[2];
+      };
+
+      const renderHistory = () => {
+        list.innerHTML = history.length
+          ? history.map((p, i) => `<li><code>${[...p].map(esc).join('')}</code><button type="button" data-i="${i}">Copy</button></li>`).join('')
+          : '<li class="empty">Nothing yet.</li>';
+      };
+
+      const copyText = async (text, btn) => {
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const old = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {btn.textContent = old;}, 1200);
+        } catch (e) {
+          msg.textContent = 'Clipboard blocked here. Select the password and copy it by hand.';
+        }
+      };
+
+      // Remember settings (not passwords) between visits
+      const save = () => {
+        try {
+          const s = {len: els.len.value, excl: els.excl.value};
+          for (const k of ['up', 'lo', 'nu', 'sy', 'amb', 'each']) s[k] = els[k].checked;
+          localStorage.setItem('pwgen-settings', JSON.stringify(s));
+        } catch (e) { }
+      };
+      const load = () => {
+        try {
+          const s = JSON.parse(localStorage.getItem('pwgen-settings') || 'null');
+          if (!s) return;
+          els.len.value = els.lenN.value = s.len;
+          els.excl.value = s.excl || '';
+          for (const k of ['up', 'lo', 'nu', 'sy', 'amb', 'each']) if (k in s) els[k].checked = s[k];
+        } catch (e) { }
+      };
+
+      els.len.addEventListener('input', () => {els.lenN.value = els.len.value; generate(); save();});
+      els.lenN.addEventListener('change', () => {
+        const v = Math.max(4, Math.min(128, Math.round(+els.lenN.value) || 20));
+        els.lenN.value = els.len.value = v;
+        generate(); save();
       });
-    });
+      for (const k of ['up', 'lo', 'nu', 'sy', 'amb', 'each']) els[k].addEventListener('change', () => {generate(); save();});
+      els.excl.addEventListener('input', () => {generate(); save();});
+      $('gen').addEventListener('click', generate);
+      $('copy').addEventListener('click', e => copyText(current, e.currentTarget));
+      list.addEventListener('click', e => {
+        const b = e.target.closest('button[data-i]');
+        if (b) copyText(history[+b.dataset.i], b);
+      });
+      $('clear').addEventListener('click', () => {history.length = 0; renderHistory();});
+
+      load();
+      generate();
+    }
   </script>
 </body>
 
